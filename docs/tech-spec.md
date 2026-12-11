@@ -207,6 +207,8 @@ M3 as built (until Mux keys exist): videos use the fallback, stored in the `medi
 - Free plan: member and storage caps from `plans.ts`. Hitting a cap shows an upgrade prompt to the owner; uploads are blocked past the storage cap, content is never deleted.
 - Owner starts Stripe Checkout for a group; the webhook updates `group_subscriptions` and `groups.plan/storage_limit_bytes`. Customer Portal for changes and cancellation.
 - Members never see billing.
+- Implementation (M8): `src/lib/stripe.ts` (lazy client; billing UI shows "Billing isn't set up yet" without `STRIPE_SECRET_KEY` + `STRIPE_PRICE_ID`), `src/features/billing/` (owner-only `startCheckout` / `openPortal`, `storageStatus(groupId)` for the uploader, `UpgradePrompt`), `src/app/api/webhooks/stripe/route.ts`. The webhook re-reads the subscription from Stripe on every event (idempotent, order-safe) and maps status to plan: `active`/`trialing`/`past_due` → paid, anything else → free. A late event for an older subscription never downgrades a group with a newer one.
+- Free member cap is a placeholder soft cap (owner sees an upgrade prompt on the members screen) and is not written to `groups.member_limit` until pricing is settled (`enforceFreeMemberLimit` in `plans.ts`), so `accept_invite` never blocks a family over a guessed number.
 
 ## 7. App structure
 
