@@ -15,6 +15,7 @@ export function GroupTabs({
   const base = `/g/${groupId}`;
   const tabs = [
     { href: base, label: "Feed" },
+    { href: `${base}/discussions`, label: "Discussions" },
     { href: `${base}/members`, label: "Members" },
     ...(isAdmin ? [{ href: `${base}/settings`, label: "Settings" }] : []),
   ];
@@ -22,7 +23,10 @@ export function GroupTabs({
     <nav aria-label="Group sections" className="-mx-4 overflow-x-auto px-4">
       <ul className="flex gap-1">
         {tabs.map((t) => {
-          const active = pathname === t.href;
+          const active =
+            t.href === base
+              ? pathname === t.href
+              : pathname === t.href || pathname.startsWith(`${t.href}/`);
           return (
             <li key={t.href}>
               <Link
