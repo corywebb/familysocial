@@ -104,6 +104,7 @@ export async function getTopic(
           "id, parent_id, body, created_at, deleted_at, profiles!comments_author_id_fkey(display_name)",
         )
         .eq("discussion_id", discussionId)
+        .eq("group_id", groupId)
         .order("created_at")
         .limit(500),
       supabase

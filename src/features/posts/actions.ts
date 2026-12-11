@@ -62,7 +62,7 @@ export async function createPost(
 
   // Tags only work for people in that group; tag them where they belong.
   if (input.tags.length) {
-    await Promise.all(
+    const results = await Promise.all(
       rows.flatMap((r) =>
         input.tags.map((userId) =>
           supabase
@@ -71,6 +71,11 @@ export async function createPost(
         ),
       ),
     );
+    // 42501 = the tagged person isn't in that group: expected, skipped.
+    const failed = results.filter(
+      (r) => r.error && r.error.code !== "42501",
+    ).length;
+    if (failed) console.error(`createPost: ${failed} tag insert(s) failed`);
   }
 
   for (const g of input.targets) revalidatePath(`/g/${g}`);

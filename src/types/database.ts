@@ -273,6 +273,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"group_subscriptions": {
+                  Row: {
+                    "created_at": string,"current_period_end": string | null,"group_id": string,"price_id": string | null,"status": string | null,"stripe_customer_id": string | null,"stripe_subscription_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"current_period_end"?: string | null,"group_id": string,"price_id"?: string | null,"status"?: string | null,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"current_period_end"?: string | null,"group_id"?: string,"price_id"?: string | null,"status"?: string | null,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_subscriptions_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: true
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"groups": {
                   Row: {
                     "cover_path": string | null,"created_at": string,"id": string,"member_limit": number | null,"name": string,"owner_id": string,"plan": string,"storage_limit_bytes": number,"type": string,"updated_at": string
@@ -326,6 +346,38 @@ isOneToOne: false
     },{
       foreignKeyName: "media_uploader_id_fkey"
       columns: ["uploader_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"group_id": string,"id": string,"push_sent_at": string | null,"read_at": string | null,"subject": NonNullable<Json>,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"group_id": string,"id"?: string,"push_sent_at"?: string | null,"read_at"?: string | null,"subject"?: NonNullable<Json>,"type": string,"user_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"group_id"?: string,"id"?: string,"push_sent_at"?: string | null,"read_at"?: string | null,"subject"?: NonNullable<Json>,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -415,6 +467,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"reactions": {
                   Row: {
                     "comment_id": string | null,"created_at": string,"discussion_id": string | null,"emoji": string,"group_id": string,"id": string,"media_id": string | null,"post_id": string | null,"user_id": string
@@ -468,7 +540,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "group_storage_usage": {
+                  Row: {
+                    "bytes_used": number | null,"group_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "media_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "accept_invite":
@@ -487,6 +573,14 @@ isOneToOne: false
                            },
 "is_group_member":
 { Args: { "gid": string }; Returns: boolean
+                           },
+"path_group_id":
+{ Args: { "object_name": string }; Returns: string
+                           },
+"search_content":
+{ Args: { "p_from"?: string,"p_group_ids": (string)[],"p_person"?: string,"p_query": string,"p_to"?: string,"p_types"?: (string)[] }; Returns: {
+              "author_id": string,"created_at": string,"group_id": string,"id": string,"kind": string,"parent_id": string,"rank": number,"snippet": string,"title": string
+            }[]
                            },
 "shares_group_with":
 { Args: { "uid": string }; Returns: boolean

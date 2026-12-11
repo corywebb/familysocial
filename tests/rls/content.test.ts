@@ -227,38 +227,30 @@ describe("content isolation", () => {
       c
         .from("posts")
         .insert({ group_id: w.groupA, body: "x", author_id: w.ownerA.id }),
-      c
-        .from("comments")
-        .insert({
-          group_id: w.groupA,
-          post_id: s.posts.a,
-          body: "x",
-          author_id: w.ownerA.id,
-        }),
-      c
-        .from("reactions")
-        .insert({
-          group_id: w.groupA,
-          emoji: "👍",
-          post_id: s.posts.a,
-          user_id: w.ownerA.id,
-        }),
-      c
-        .from("event_rsvps")
-        .insert({
-          group_id: w.groupA,
-          event_id: s.events.a,
-          status: "no",
-          user_id: w.ownerA.id,
-        }),
-      c
-        .from("events")
-        .insert({
-          group_id: w.groupA,
-          title: "x",
-          starts_at: soon(),
-          created_by: w.ownerA.id,
-        }),
+      c.from("comments").insert({
+        group_id: w.groupA,
+        post_id: s.posts.a,
+        body: "x",
+        author_id: w.ownerA.id,
+      }),
+      c.from("reactions").insert({
+        group_id: w.groupA,
+        emoji: "👍",
+        post_id: s.posts.a,
+        user_id: w.ownerA.id,
+      }),
+      c.from("event_rsvps").insert({
+        group_id: w.groupA,
+        event_id: s.events.a,
+        status: "no",
+        user_id: w.ownerA.id,
+      }),
+      c.from("events").insert({
+        group_id: w.groupA,
+        title: "x",
+        starts_at: soon(),
+        created_by: w.ownerA.id,
+      }),
     ];
     for (const { error } of await Promise.all(attempts))
       expect(error).not.toBeNull();
@@ -270,13 +262,11 @@ describe("content isolation", () => {
       c
         .from("comments")
         .insert({ group_id: w.groupA, post_id: s.posts.b, body: "x" }),
-      c
-        .from("comments")
-        .insert({
-          group_id: w.groupA,
-          discussion_id: s.discussions.b,
-          body: "x",
-        }),
+      c.from("comments").insert({
+        group_id: w.groupA,
+        discussion_id: s.discussions.b,
+        body: "x",
+      }),
       c.from("comments").insert({
         group_id: w.groupA,
         post_id: s.posts.a,
@@ -336,13 +326,11 @@ describe("content isolation", () => {
       .insert({ group_id: w.groupA, kind: "status", body: "at the lake" })
       .select("id")
       .single();
-    const { error } = await clientFor(w.memberA)
-      .from("post_tags")
-      .insert({
-        group_id: w.groupA,
-        post_id: post!.id,
-        user_id: w.outsider.id,
-      });
+    const { error } = await clientFor(w.memberA).from("post_tags").insert({
+      group_id: w.groupA,
+      post_id: post!.id,
+      user_id: w.outsider.id,
+    });
     expect(error).not.toBeNull();
     const { error: ok } = await clientFor(w.memberA)
       .from("post_tags")
@@ -430,13 +418,11 @@ describe("content isolation", () => {
         .eq("id", s.discussions.a)
         .single()
     ).data!.last_activity_at;
-    await clientFor(w.both)
-      .from("comments")
-      .insert({
-        group_id: w.groupA,
-        discussion_id: s.discussions.a,
-        body: "agreed",
-      });
+    await clientFor(w.both).from("comments").insert({
+      group_id: w.groupA,
+      discussion_id: s.discussions.a,
+      body: "agreed",
+    });
     const after = (
       await admin()
         .from("discussions")
