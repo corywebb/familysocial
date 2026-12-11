@@ -9,6 +9,8 @@ import {
   PageSkeleton,
   SectionTitle,
 } from "@/components/page";
+import { UpgradePrompt } from "@/features/billing/components/upgrade-prompt";
+import { memberCapStatus } from "@/features/billing/queries";
 import {
   changeRole,
   leaveGroup,
@@ -50,6 +52,9 @@ async function Members({
     getMyProfile(supabase, userId),
   ]);
   const tz = me?.timezone ?? "UTC";
+  const cap = isAdmin
+    ? await memberCapStatus(supabase, group.id, members.length)
+    : null;
   const justCreated = query.new === "1";
 
   return (
@@ -59,6 +64,7 @@ async function Members({
           <SectionTitle id="invite">
             {justCreated ? "Now invite your family" : "Invite people"}
           </SectionTitle>
+          <UpgradePrompt groupId={group.id} status={cap} reason="members" />
           <Card>
             <InvitePanel groupId={group.id} groupName={group.name} />
           </Card>

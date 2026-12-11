@@ -4,30 +4,52 @@ import { Suspense } from "react";
 
 import { ConfirmAction } from "@/components/confirm-action";
 import { PageColumn, PageSkeleton, SectionTitle } from "@/components/page";
+import { PlanSection } from "@/features/billing/components/plan-section";
+import { getBillingOverview } from "@/features/billing/queries";
 import { deleteGroup } from "@/features/groups/actions";
 import { RenameGroupForm } from "@/features/groups/components/rename-group-form";
-import { getGroup } from "@/features/groups/queries";
+import { getGroup, getMyProfile } from "@/features/groups/queries";
+import { requireUserOrRedirect } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Group settings" };
 
 export default function GroupSettingsPage({
   params,
+  searchParams,
 }: PageProps<"/g/[groupId]/settings">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <GroupSettings params={params} />
+      <GroupSettings params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function GroupSettings({
   params,
-}: Pick<PageProps<"/g/[groupId]/settings">, "params">) {
-  const { groupId } = await params;
+  searchParams,
+}: PageProps<"/g/[groupId]/settings">) {
+  const [{ groupId }, query] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
+  const userId = await requireUserOrRedirect(
+    supabase,
+    `/g/${groupId}/settings`,
+  );
   const group = await getGroup(supabase, groupId);
   if (!group || group.role === "member") notFound();
+
+  // Billing is owner-only; admins and members never see it.
+  const [billing, me] =
+    group.role === "owner"
+      ? await Promise.all([
+          getBillingOverview(supabase, group.id),
+          getMyProfile(supabase, userId),
+        ])
+      : [null, null];
+  const notice =
+    query.billing === "success" || query.billing === "cancelled"
+      ? query.billing
+      : undefined;
 
   return (
     <PageColumn>
@@ -35,6 +57,14 @@ async function GroupSettings({
         <SectionTitle id="name">Group name</SectionTitle>
         <RenameGroupForm groupId={group.id} name={group.name} />
       </section>
+      {billing && (
+        <PlanSection
+          groupId={group.id}
+          overview={billing}
+          timezone={me?.timezone ?? "UTC"}
+          notice={notice}
+        />
+      )}
       {group.role === "owner" && (
         <section aria-labelledby="delete" className="flex flex-col gap-3">
           <SectionTitle id="delete">Delete group</SectionTitle>
