@@ -175,6 +175,8 @@ Groups and membership:
 4. Images: client calls `completeUpload` → status `ready`. Videos: Mux webhook sets `mux_asset_id`, `mux_playback_id`, `duration_s`, status `ready`.
 5. Thumbnails come from transformation URLs; Mux provides video posters.
 
+M3 as built (until Mux keys exist): videos use the fallback, stored in the `media` bucket like images (200 MB bucket cap) and played with `<video>` from a signed URL; `src/lib/mux.ts` is the stub boundary. `complete_media_upload` only finalises images, so fallback videos stay `uploading` with their declared `bytes` and are shown once their object exists. `media.id` isn't client-insertable, so the second path segment is a fresh uuid rather than the media id (policies only check the first segment). Grids use transformation URLs only when `SUPABASE_IMAGE_TRANSFORMATIONS=true` (off locally), else the plain signed original. Rows reserve their declared size at insert so in-flight uploads count against the quota; the RPC replaces it with the stored size.
+
 ### Events and photo prompt
 
 - Creating an event auto-creates its album. The event page shows details, RSVPs, the event's posts and its album.
