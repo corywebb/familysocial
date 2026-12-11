@@ -17,6 +17,7 @@ export function GroupTabs({
     { href: base, label: "Feed" },
     { href: `${base}/events`, label: "Events" },
     { href: `${base}/discussions`, label: "Discussions" },
+    { href: `${base}/timeline`, label: "Look back" },
     { href: `${base}/members`, label: "Members" },
     ...(isAdmin ? [{ href: `${base}/settings`, label: "Settings" }] : []),
   ];

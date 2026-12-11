@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -52,9 +52,17 @@ async function GroupHeader({
 
   return (
     <>
-      <h1 className="font-display text-[30px] leading-9 font-semibold break-words">
-        {group.name}
-      </h1>
+      <div className="flex items-start justify-between gap-2">
+        <h1 className="min-w-0 font-display text-[30px] leading-9 font-semibold break-words">
+          {group.name}
+        </h1>
+        <Link
+          href={`/g/${group.id}/search`}
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 font-semibold hover:bg-linen"
+        >
+          <Search className="size-5" aria-hidden /> Search
+        </Link>
+      </div>
       <GroupTabs groupId={group.id} isAdmin={group.role !== "member"} />
     </>
   );

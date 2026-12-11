@@ -20,6 +20,8 @@ import { Composer } from "@/features/posts/components/composer";
 import { PostCard } from "@/features/posts/components/post-card";
 import { listFeed } from "@/features/posts/queries";
 import { decodeCursor } from "@/features/posts/schema";
+import { OnThisDay } from "@/features/search/components/on-this-day";
+import { listOnThisDay } from "@/features/search/queries";
 import { requireUserOrRedirect } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,10 +48,12 @@ async function Feed({ params, searchParams }: PageProps<"/g/[groupId]">) {
     getMyProfile(supabase, userId),
   ]);
   const tz = me?.timezone ?? "UTC";
+  const memories = cursor ? [] : await listOnThisDay(supabase, group.id, tz);
   const isAdmin = group.role !== "member";
 
   return (
     <PageColumn>
+      <OnThisDay groupId={group.id} memories={memories} tz={tz} />
       {!cursor && (
         <section aria-labelledby="share" className="flex flex-col gap-3">
           <SectionTitle id="share">Share with {group.name}</SectionTitle>
