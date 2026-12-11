@@ -560,6 +560,11 @@ isOneToOne: false
             "accept_invite":
 { Args: { "p_token": string }; Returns: string
                            },
+"complete_media_upload":
+{ Args: { "p_media_id": string }; Returns: {
+              "bytes": number,"status": string
+            }[]
+                           },
 "group_role":
 { Args: { "gid": string }; Returns: string
                            },

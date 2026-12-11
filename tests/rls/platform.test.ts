@@ -266,3 +266,34 @@ describe("platform isolation", () => {
     });
   });
 });
+
+describe("complete_media_upload", () => {
+  it("only the uploader completes, and size comes from the stored object", async () => {
+    const w = await createWorld();
+    const path = `${w.groupA}/${randomUUID()}/p.png`;
+    const media = await seedRow("media", {
+      group_id: w.groupA,
+      uploader_id: w.memberA.id,
+      kind: "image",
+      storage_path: path,
+      bytes: 999999999,
+    });
+    const early = await clientFor(w.memberA).rpc("complete_media_upload", {
+      p_media_id: media.id,
+    });
+    expect(early.error?.message).toBe("not_uploaded");
+    await clientFor(w.memberA)
+      .storage.from("media")
+      .upload(path, "12345", { contentType: "image/png" });
+    const other = await clientFor(w.ownerA).rpc("complete_media_upload", {
+      p_media_id: media.id,
+    });
+    expect(other.error).not.toBeNull();
+    const { data, error } = await clientFor(w.memberA).rpc(
+      "complete_media_upload",
+      { p_media_id: media.id },
+    );
+    expect(error).toBeNull();
+    expect(data![0]).toEqual({ status: "ready", bytes: 5 });
+  });
+});
