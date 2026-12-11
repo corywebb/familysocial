@@ -51,13 +51,15 @@ test("a new post shows a marigold dot and a plain notification", async ({
   // Fan-out runs after the response; reload until the dot shows.
   await expect(async () => {
     await owner.goto("/home");
-    await expect(owner.getByTestId("notifications-link")).toHaveAttribute(
-      "data-unread",
-      "true",
-    );
+    await expect(
+      owner.getByTestId("notifications-link").filter({ visible: true }),
+    ).toHaveAttribute("data-unread", "true");
   }).toPass({ timeout: 15_000 });
 
-  await owner.getByTestId("notifications-link").click();
+  await owner
+    .getByTestId("notifications-link")
+    .filter({ visible: true })
+    .click();
   await expect(
     owner.getByRole("heading", { name: groupName, exact: true }),
   ).toBeVisible();
@@ -70,10 +72,9 @@ test("a new post shows a marigold dot and a plain notification", async ({
   await expect(
     owner.getByRole("button", { name: "Mark all as read" }),
   ).toHaveCount(0);
-  await expect(owner.getByTestId("notifications-link")).toHaveAttribute(
-    "data-unread",
-    "false",
-  );
+  await expect(
+    owner.getByTestId("notifications-link").filter({ visible: true }),
+  ).toHaveAttribute("data-unread", "false");
 
   // Per-group settings live in Settings.
   await owner.goto("/settings");

@@ -50,7 +50,10 @@ export function Uploader({
       await putWithProgress(job.ticket.signedUrl, job.file, (f) =>
         patch(key, { progress: f }),
       );
-      const res = await completeUpload({ groupId, mediaId: job.ticket.mediaId });
+      const res = await completeUpload({
+        groupId,
+        mediaId: job.ticket.mediaId,
+      });
       if (!res.ok) throw new Error(res.error);
       patch(key, { status: "done", progress: 1 });
     } catch {
@@ -62,7 +65,9 @@ export function Uploader({
     setError(undefined);
     if (!files.length) return;
     if (files.length > MAX_FILES) {
-      setError(`You can add up to ${MAX_FILES} at a time. Choose fewer and try again.`);
+      setError(
+        `You can add up to ${MAX_FILES} at a time. Choose fewer and try again.`,
+      );
       return;
     }
     setBusy(true);
@@ -91,7 +96,12 @@ export function Uploader({
       const batch = res.uploads.map((t) => {
         const key = t.mediaId;
         jobs.current.set(key, { file: files[t.index], ticket: t });
-        return { key, name: files[t.index].name, progress: 0, status: "waiting" as Status };
+        return {
+          key,
+          name: files[t.index].name,
+          progress: 0,
+          status: "waiting" as Status,
+        };
       });
       setRows((rs) => [...batch, ...rs]);
       await runPool(batch, PARALLEL, (r) => uploadOne(r.key));
@@ -153,7 +163,10 @@ export function Uploader({
               )}
               {r.status === "failed" && (
                 <>
-                  <CircleAlert className="size-5 text-danger" aria-label="Failed" />
+                  <CircleAlert
+                    className="size-5 text-danger"
+                    aria-label="Failed"
+                  />
                   <Button variant="outline" onClick={() => retry(r.key)}>
                     <RotateCw aria-hidden /> Try again
                   </Button>

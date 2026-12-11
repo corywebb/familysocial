@@ -14,7 +14,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Album" };
 
-export default function AlbumPage(props: PageProps<"/g/[groupId]/albums/[albumId]">) {
+export default function AlbumPage(
+  props: PageProps<"/g/[groupId]/albums/[albumId]">,
+) {
   return (
     <Suspense fallback={<PageSkeleton />}>
       <Album {...props} />
@@ -34,18 +36,26 @@ async function Album({ params }: PageProps<"/g/[groupId]/albums/[albumId]">) {
 
   return (
     <PageColumn>
-      <Link href={`/g/${group.id}/albums`} className="flex min-h-11 items-center font-semibold text-primary">
+      <Link
+        href={`/g/${group.id}/albums`}
+        className="flex min-h-11 items-center font-semibold text-primary"
+      >
         All albums
       </Link>
       <PageTitle>{album.title}</PageTitle>
       {album.eventId && (
-        <Link href={`/g/${group.id}/events/${album.eventId}`} className="flex min-h-11 items-center text-primary underline">
+        <Link
+          href={`/g/${group.id}/events/${album.eventId}`}
+          className="flex min-h-11 items-center text-primary underline"
+        >
           See the event
         </Link>
       )}
       <Uploader groupId={group.id} albumId={album.id} />
       {album.items.length === 0 ? (
-        <p className="text-muted-foreground">No photos yet. Add the first ones.</p>
+        <p className="text-muted-foreground">
+          No photos yet. Add the first ones.
+        </p>
       ) : (
         <AlbumGrid groupId={group.id} items={album.items} />
       )}

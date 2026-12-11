@@ -89,9 +89,17 @@ export async function requestUploads(
       : null,
   ]);
   if (!group)
-    return { ok: false, reason: "no_access", error: "We couldn't find that group." };
+    return {
+      ok: false,
+      reason: "no_access",
+      error: "We couldn't find that group.",
+    };
   if ((albumId && !album?.data) || (postId && !post?.data))
-    return { ok: false, reason: "invalid", error: "We couldn't find that album." };
+    return {
+      ok: false,
+      reason: "invalid",
+      error: "We couldn't find that album.",
+    };
 
   const incoming = files.reduce((n, f) => n + f.size, 0);
   if (!checkQuota(usage?.bytes_used ?? 0, group.storage_limit_bytes, incoming))
@@ -120,7 +128,11 @@ export async function requestUploads(
     .insert(rows)
     .select("id, storage_path");
   if (error || !inserted)
-    return { ok: false, reason: "error", error: "We couldn't start the upload. Try again." };
+    return {
+      ok: false,
+      reason: "error",
+      error: "We couldn't start the upload. Try again.",
+    };
   const idByPath = new Map(inserted.map((r) => [r.storage_path, r.id]));
 
   const uploads: UploadTicket[] = [];
@@ -131,10 +143,23 @@ export async function requestUploads(
       .createSignedUploadUrl(row.storage_path);
     const mediaId = idByPath.get(row.storage_path);
     if (signError || !data || !mediaId) {
-      await supabase.from("media").delete().in("id", [...idByPath.values()]);
-      return { ok: false, reason: "error", error: "We couldn't start the upload. Try again." };
+      await supabase
+        .from("media")
+        .delete()
+        .in("id", [...idByPath.values()]);
+      return {
+        ok: false,
+        reason: "error",
+        error: "We couldn't start the upload. Try again.",
+      };
     }
-    uploads.push({ mediaId, index, path: row.storage_path, signedUrl: data.signedUrl, token: data.token });
+    uploads.push({
+      mediaId,
+      index,
+      path: row.storage_path,
+      signedUrl: data.signedUrl,
+      token: data.token,
+    });
   }
   return { ok: true, uploads };
 }
@@ -155,7 +180,8 @@ export async function completeUpload(input: {
   const { error } = await supabase.rpc("complete_media_upload", {
     p_media_id: parsed.data.mediaId,
   });
-  if (error) return { ok: false, error: "We couldn't finish that upload. Try again." };
+  if (error)
+    return { ok: false, error: "We couldn't finish that upload. Try again." };
   revalidatePath(`/g/${parsed.data.groupId}/albums`, "layout");
   return { ok: true };
 }
@@ -198,6 +224,12 @@ export async function getOriginalUrl(input: {
   } catch {
     return { ok: false, error: "Please sign in again." };
   }
-  const url = await signOriginalDownload(supabase, parsed.data.groupId, parsed.data.mediaId);
-  return url ? { ok: true, url } : { ok: false, error: "We couldn't find that file." };
+  const url = await signOriginalDownload(
+    supabase,
+    parsed.data.groupId,
+    parsed.data.mediaId,
+  );
+  return url
+    ? { ok: true, url }
+    : { ok: false, error: "We couldn't find that file." };
 }

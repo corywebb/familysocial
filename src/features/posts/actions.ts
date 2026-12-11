@@ -81,13 +81,11 @@ export async function createPost(
     );
     const results = await Promise.all(
       pairs.map((t) =>
-        supabase
-          .from("post_tags")
-          .insert({
-            group_id: t.groupId,
-            post_id: t.postId,
-            user_id: t.userId,
-          }),
+        supabase.from("post_tags").insert({
+          group_id: t.groupId,
+          post_id: t.postId,
+          user_id: t.userId,
+        }),
       ),
     );
     results.forEach((r, i) => {

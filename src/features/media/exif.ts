@@ -7,7 +7,8 @@ export async function readTakenAt(
     try {
       const tags = await parse(file);
       const d = tags?.DateTimeOriginal;
-      if (d instanceof Date && !Number.isNaN(d.getTime())) return d.toISOString();
+      if (d instanceof Date && !Number.isNaN(d.getTime()))
+        return d.toISOString();
     } catch {
       // No EXIF or unreadable format (e.g. some HEIC/PNG): fall back below.
     }

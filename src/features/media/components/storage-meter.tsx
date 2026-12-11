@@ -26,7 +26,13 @@ export function StorageMeter({
         className="h-3 w-full overflow-hidden rounded-full bg-linen"
       >
         <div
-          className={level === "ok" ? "h-full bg-evergreen" : level === "near" ? "h-full bg-marigold" : "h-full bg-danger"}
+          className={
+            level === "ok"
+              ? "h-full bg-evergreen"
+              : level === "near"
+                ? "h-full bg-marigold"
+                : "h-full bg-danger"
+          }
           style={{ width: `${pct}%` }}
         />
       </div>

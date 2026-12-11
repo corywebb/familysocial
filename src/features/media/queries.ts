@@ -14,7 +14,8 @@ export const SIGNED_URL_SECONDS = 60 * 60;
  * Turn on with SUPABASE_IMAGE_TRANSFORMATIONS=true; otherwise grids get the
  * plain signed original.
  */
-const transformsOn = () => process.env.SUPABASE_IMAGE_TRANSFORMATIONS === "true";
+const transformsOn = () =>
+  process.env.SUPABASE_IMAGE_TRANSFORMATIONS === "true";
 
 type MediaRow = {
   id: string;
@@ -50,7 +51,9 @@ export async function signMedia(
     SIGNED_URL_SECONDS,
   );
   const plainByPath = new Map(
-    (plain ?? []).filter((s) => !s.error && s.signedUrl).map((s) => [s.path, s.signedUrl]),
+    (plain ?? [])
+      .filter((s) => !s.error && s.signedUrl)
+      .map((s) => [s.path, s.signedUrl]),
   );
 
   const items = await Promise.all(
@@ -64,7 +67,10 @@ export async function signMedia(
         const [t, f] = await Promise.all(
           [thumbWidth, fullWidth].map((width) =>
             bucket.createSignedUrl(r.storage_path, SIGNED_URL_SECONDS, {
-              transform: { width, resize: width === thumbWidth ? "cover" : "contain" },
+              transform: {
+                width,
+                resize: width === thumbWidth ? "cover" : "contain",
+              },
             }),
           ),
         );
@@ -114,7 +120,9 @@ export async function listAlbums(supabase: ServerClient, groupId: string) {
         .eq("status", "ready");
       q = a.cover_media_id
         ? q.eq("id", a.cover_media_id)
-        : q.eq("album_id", a.id).order("taken_at", { ascending: false, nullsFirst: false });
+        : q
+            .eq("album_id", a.id)
+            .order("taken_at", { ascending: false, nullsFirst: false });
       const { data: rows } = await q.limit(1);
       const [item] = await signMedia(supabase, rows ?? []);
       return item?.thumbUrl ?? null;
@@ -166,8 +174,16 @@ export async function getAlbum(
 /** Bytes used of the group's limit, with a level for the upgrade hint. */
 export async function getStorage(supabase: ServerClient, groupId: string) {
   const [{ data: group }, { data: usage }] = await Promise.all([
-    supabase.from("groups").select("storage_limit_bytes").eq("id", groupId).maybeSingle(),
-    supabase.from("group_storage_usage").select("bytes_used").eq("group_id", groupId).maybeSingle(),
+    supabase
+      .from("groups")
+      .select("storage_limit_bytes")
+      .eq("id", groupId)
+      .maybeSingle(),
+    supabase
+      .from("group_storage_usage")
+      .select("bytes_used")
+      .eq("group_id", groupId)
+      .maybeSingle(),
   ]);
   const used = usage?.bytes_used ?? 0;
   const limit = group?.storage_limit_bytes ?? 0;

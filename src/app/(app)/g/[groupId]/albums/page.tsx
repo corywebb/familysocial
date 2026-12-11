@@ -61,9 +61,16 @@ async function Albums({ params }: PageProps<"/g/[groupId]/albums">) {
                   <span className="flex aspect-square items-center justify-center overflow-hidden rounded-md bg-linen">
                     {a.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived URL
-                      <img src={a.coverUrl} alt="" className="size-full object-cover" />
+                      <img
+                        src={a.coverUrl}
+                        alt=""
+                        className="size-full object-cover"
+                      />
                     ) : (
-                      <Images className="size-10 text-muted-foreground" aria-hidden />
+                      <Images
+                        className="size-10 text-muted-foreground"
+                        aria-hidden
+                      />
                     )}
                   </span>
                   <span className="font-semibold break-words">{a.title}</span>
