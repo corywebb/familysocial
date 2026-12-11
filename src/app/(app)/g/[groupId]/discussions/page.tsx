@@ -41,7 +41,7 @@ async function Discussions({ params }: PageProps<"/g/[groupId]/discussions">) {
   return (
     <PageColumn>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle>Discussions</PageTitle>
+        <PageTitle as="h2">Discussions</PageTitle>
         <Link
           href={`/g/${group.id}/discussions/new`}
           className="flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 font-semibold text-primary-foreground"

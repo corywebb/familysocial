@@ -33,7 +33,7 @@ async function NewEvent({ params }: PageProps<"/g/[groupId]/events/new">) {
 
   return (
     <PageColumn>
-      <PageTitle>Add an event</PageTitle>
+      <PageTitle as="h2">Add an event</PageTitle>
       <EventForm groupId={group.id} timeZone={me?.timezone ?? "UTC"} />
     </PageColumn>
   );

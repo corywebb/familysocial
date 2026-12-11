@@ -39,7 +39,7 @@ export function Composer({
         {(["post", "status"] as const).map((k) => (
           <label
             key={k}
-            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md border border-input px-3 font-semibold has-checked:border-evergreen has-checked:bg-evergreen-soft"
+            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md border border-input px-3 font-semibold has-checked:border-evergreen has-checked:bg-evergreen-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
           >
             <input
               type="radio"

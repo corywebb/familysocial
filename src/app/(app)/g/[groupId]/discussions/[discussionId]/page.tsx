@@ -72,7 +72,7 @@ async function Topic({ params }: Props) {
       </Link>
 
       <header className="flex flex-col gap-2">
-        <PageTitle>{topic.title}</PageTitle>
+        <PageTitle as="h2">{topic.title}</PageTitle>
         <p className="text-[15px] text-muted-foreground">
           Started by {topic.createdByName} on {formatDate(topic.createdAt, tz)}
           {topic.pinned && " · Pinned"}

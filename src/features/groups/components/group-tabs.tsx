@@ -21,8 +21,8 @@ export function GroupTabs({
     ...(isAdmin ? [{ href: `${base}/settings`, label: "Settings" }] : []),
   ];
   return (
-    <nav aria-label="Group sections" className="-mx-4 overflow-x-auto px-4">
-      <ul className="flex gap-1">
+    <nav aria-label="Group sections">
+      <ul className="flex flex-wrap gap-x-1">
         {tabs.map((t) => {
           const active =
             t.href === base

@@ -28,7 +28,7 @@ async function NewTopic({ params }: PageProps<"/g/[groupId]/discussions/new">) {
   if (!group) notFound();
   return (
     <PageColumn>
-      <PageTitle>New topic</PageTitle>
+      <PageTitle as="h2">New topic</PageTitle>
       <TopicForm groupId={group.id} />
     </PageColumn>
   );

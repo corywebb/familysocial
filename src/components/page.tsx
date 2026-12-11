@@ -20,11 +20,18 @@ export function PageColumn({
   );
 }
 
-export function PageTitle({ children }: { children: React.ReactNode }) {
+export function PageTitle({
+  children,
+  as: Tag = "h1",
+}: {
+  children: React.ReactNode;
+  /** Use "h2" inside group pages, where the group name is the h1. */
+  as?: "h1" | "h2";
+}) {
   return (
-    <h1 className="font-display text-[30px] leading-9 font-semibold tracking-tight">
+    <Tag className="font-display text-[30px] leading-9 font-semibold tracking-tight">
       {children}
-    </h1>
+    </Tag>
   );
 }
 

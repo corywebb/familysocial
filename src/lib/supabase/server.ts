@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import { publicEnv } from "@/lib/env";
@@ -13,6 +14,10 @@ import type { Database } from "@/types/database";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // Supabase reads the clock (token expiry) and callers may too (new Date()).
+  // With Partial Prefetching, cookies() can resolve during prerendering, so mark
+  // everything after this point as request-time. See next/dist/docs io.md.
+  await io();
 
   return createServerClient<Database>(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,

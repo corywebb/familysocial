@@ -59,7 +59,7 @@ async function EventDetail({
   return (
     <PageColumn>
       <div className="flex flex-col gap-2 border-l-4 border-evergreen pl-3">
-        <PageTitle>{event.title}</PageTitle>
+        <PageTitle as="h2">{event.title}</PageTitle>
         <p className="font-semibold text-evergreen">
           {formatEventTime(event.startsAt, tz, event.allDay)}
           {event.endsAt && !event.allDay

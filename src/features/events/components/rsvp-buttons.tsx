@@ -39,7 +39,7 @@ export function RsvpButtons({
                 "min-h-12 rounded-md border-2 px-2 font-semibold",
                 selected
                   ? "border-evergreen bg-evergreen text-on-evergreen"
-                  : "border-evergreen/40 bg-card text-evergreen hover:bg-evergreen-soft",
+                  : "border-evergreen bg-card text-evergreen hover:bg-evergreen-soft",
               )}
             >
               {rsvpLabel[s]}

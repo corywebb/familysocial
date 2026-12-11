@@ -161,6 +161,29 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Fold-out sections must look tappable: hearth text plus a chevron that turns when open. */
+  details > summary {
+    list-style: none;
+    color: var(--primary);
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+  details > summary::after {
+    content: "";
+    flex: none;
+    width: 0.55em;
+    height: 0.55em;
+    margin-left: 0.6em;
+    margin-top: -0.3em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  details[open] > summary::after {
+    margin-top: 0.3em;
+    transform: rotate(-135deg);
+  }
   /* Keyboard focus: a 2px gap in the page colour, then a 2px focus ring. */
   :focus-visible {
     outline: 2px solid var(--focus);

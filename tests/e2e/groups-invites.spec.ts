@@ -53,7 +53,9 @@ test("create a group, invite by link, and the invitee joins", async ({
   await owner.getByLabel("Group name").fill(groupName);
   await owner.getByRole("button", { name: "Create group" }).click();
 
-  await expect(owner.getByRole("heading", { name: groupName })).toBeVisible();
+  await expect(
+    owner.getByRole("heading", { name: groupName, exact: true, level: 1 }),
+  ).toBeVisible();
   await expect(
     owner.getByRole("heading", { name: "Now invite your family" }),
   ).toBeVisible();
@@ -81,7 +83,9 @@ test("create a group, invite by link, and the invitee joins", async ({
   await guest.getByRole("button", { name: "Continue" }).click();
 
   await guest.getByRole("button", { name: `Join ${groupName}` }).click();
-  await expect(guest.getByRole("heading", { name: groupName })).toBeVisible();
+  await expect(
+    guest.getByRole("heading", { name: groupName, exact: true, level: 1 }),
+  ).toBeVisible();
   await expect(guest.getByText("Nothing shared yet")).toBeVisible();
 
   // Members see each other; a plain member gets no invite tools or settings tab.

@@ -34,7 +34,7 @@ export function LoveButton({
       <Button type="submit" variant="ghost" aria-pressed={shown}>
         <Heart
           aria-hidden
-          className={shown ? "fill-current text-danger" : undefined}
+          className={shown ? "fill-current text-primary" : undefined}
         />
         {shown ? "Loved" : "Love"}
       </Button>
