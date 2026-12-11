@@ -5,7 +5,223 @@ export type Database = {
   
   "public": {
           Tables: {
-            "group_invites": {
+            "albums": {
+                  Row: {
+                    "cover_media_id": string | null,"created_at": string,"created_by": string,"event_id": string | null,"group_id": string,"id": string,"search": unknown,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cover_media_id"?: string | null,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"group_id": string,"id"?: string,"search"?: never,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cover_media_id"?: string | null,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"group_id"?: string,"id"?: string,"search"?: never,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "albums_cover_media_fk"
+      columns: ["cover_media_id"]
+isOneToOne: false
+      referencedRelation: "media"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "albums_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "albums_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "albums_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comments": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"deleted_at": string | null,"discussion_id": string | null,"event_id": string | null,"group_id": string,"id": string,"media_id": string | null,"parent_id": string | null,"post_id": string | null,"search": unknown,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string,"body": string,"created_at"?: string,"deleted_at"?: string | null,"discussion_id"?: string | null,"event_id"?: string | null,"group_id": string,"id"?: string,"media_id"?: string | null,"parent_id"?: string | null,"post_id"?: string | null,"search"?: never,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"deleted_at"?: string | null,"discussion_id"?: string | null,"event_id"?: string | null,"group_id"?: string,"id"?: string,"media_id"?: string | null,"parent_id"?: string | null,"post_id"?: string | null,"search"?: never,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_discussion_id_fkey"
+      columns: ["discussion_id"]
+isOneToOne: false
+      referencedRelation: "discussions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_media_id_fkey"
+      columns: ["media_id"]
+isOneToOne: false
+      referencedRelation: "media"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"discussion_follows": {
+                  Row: {
+                    "created_at": string,"discussion_id": string,"group_id": string,"last_read_at": string | null,"muted": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"discussion_id": string,"group_id": string,"last_read_at"?: string | null,"muted"?: boolean,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"discussion_id"?: string,"group_id"?: string,"last_read_at"?: string | null,"muted"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discussion_follows_discussion_id_fkey"
+      columns: ["discussion_id"]
+isOneToOne: false
+      referencedRelation: "discussions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussion_follows_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussion_follows_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"discussions": {
+                  Row: {
+                    "body": string | null,"created_at": string,"created_by": string,"event_id": string | null,"group_id": string,"id": string,"last_activity_at": string,"pinned": boolean,"resolved_at": string | null,"search": unknown,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"group_id": string,"id"?: string,"last_activity_at"?: string,"pinned"?: boolean,"resolved_at"?: string | null,"search"?: never,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"group_id"?: string,"id"?: string,"last_activity_at"?: string,"pinned"?: boolean,"resolved_at"?: string | null,"search"?: never,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discussions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussions_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discussions_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_rsvps": {
+                  Row: {
+                    "created_at": string,"event_id": string,"group_id": string,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_id": string,"group_id": string,"status": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"event_id"?: string,"group_id"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_rsvps_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_rsvps_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_rsvps_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
+                  Row: {
+                    "all_day": boolean,"created_at": string,"created_by": string,"description": string | null,"ends_at": string | null,"group_id": string,"id": string,"location": string | null,"photo_prompt_sent_at": string | null,"search": unknown,"starts_at": string,"timezone": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "all_day"?: boolean,"created_at"?: string,"created_by"?: string,"description"?: string | null,"ends_at"?: string | null,"group_id": string,"id"?: string,"location"?: string | null,"photo_prompt_sent_at"?: string | null,"search"?: never,"starts_at": string,"timezone"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "all_day"?: boolean,"created_at"?: string,"created_by"?: string,"description"?: string | null,"ends_at"?: string | null,"group_id"?: string,"id"?: string,"location"?: string | null,"photo_prompt_sent_at"?: string | null,"search"?: never,"starts_at"?: string,"timezone"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "events_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"group_invites": {
                   Row: {
                     "created_at": string,"created_by": string,"expires_at": string,"group_id": string,"id": string,"max_uses": number | null,"revoked_at": string | null,"role": string,"token_hash": string,"use_count": number
                   }
@@ -77,6 +293,114 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"media": {
+                  Row: {
+                    "album_id": string | null,"bytes": number,"created_at": string,"duration_s": number | null,"group_id": string,"height": number | null,"id": string,"kind": string,"mux_asset_id": string | null,"mux_playback_id": string | null,"mux_upload_id": string | null,"post_id": string | null,"status": string,"storage_path": string,"taken_at": string | null,"uploader_id": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "album_id"?: string | null,"bytes"?: number,"created_at"?: string,"duration_s"?: number | null,"group_id": string,"height"?: number | null,"id"?: string,"kind": string,"mux_asset_id"?: string | null,"mux_playback_id"?: string | null,"mux_upload_id"?: string | null,"post_id"?: string | null,"status"?: string,"storage_path": string,"taken_at"?: string | null,"uploader_id"?: string,"width"?: number | null
+                  }
+                  Update: {
+                    "album_id"?: string | null,"bytes"?: number,"created_at"?: string,"duration_s"?: number | null,"group_id"?: string,"height"?: number | null,"id"?: string,"kind"?: string,"mux_asset_id"?: string | null,"mux_playback_id"?: string | null,"mux_upload_id"?: string | null,"post_id"?: string | null,"status"?: string,"storage_path"?: string,"taken_at"?: string | null,"uploader_id"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "media_album_id_fkey"
+      columns: ["album_id"]
+isOneToOne: false
+      referencedRelation: "albums"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_uploader_id_fkey"
+      columns: ["uploader_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post_tags": {
+                  Row: {
+                    "created_at": string,"group_id": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id": string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_tags_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_tags_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_tags_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"posts": {
+                  Row: {
+                    "album_id": string | null,"author_id": string,"body": string | null,"created_at": string,"event_id": string | null,"group_id": string,"id": string,"kind": string,"link_preview": Json | null,"link_url": string | null,"place": string | null,"search": unknown,"share_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "album_id"?: string | null,"author_id"?: string,"body"?: string | null,"created_at"?: string,"event_id"?: string | null,"group_id": string,"id"?: string,"kind"?: string,"link_preview"?: Json | null,"link_url"?: string | null,"place"?: string | null,"search"?: never,"share_id"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "album_id"?: string | null,"author_id"?: string,"body"?: string | null,"created_at"?: string,"event_id"?: string | null,"group_id"?: string,"id"?: string,"kind"?: string,"link_preview"?: Json | null,"link_url"?: string | null,"place"?: string | null,"search"?: never,"share_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "posts_album_id_fkey"
+      columns: ["album_id"]
+isOneToOne: false
+      referencedRelation: "albums"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"created_at": string,"display_name": string | null,"id": string,"timezone": string,"updated_at": string
@@ -90,6 +414,56 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"reactions": {
+                  Row: {
+                    "comment_id": string | null,"created_at": string,"discussion_id": string | null,"emoji": string,"group_id": string,"id": string,"media_id": string | null,"post_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment_id"?: string | null,"created_at"?: string,"discussion_id"?: string | null,"emoji": string,"group_id": string,"id"?: string,"media_id"?: string | null,"post_id"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "comment_id"?: string | null,"created_at"?: string,"discussion_id"?: string | null,"emoji"?: string,"group_id"?: string,"id"?: string,"media_id"?: string | null,"post_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reactions_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_discussion_id_fkey"
+      columns: ["discussion_id"]
+isOneToOne: false
+      referencedRelation: "discussions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_media_id_fkey"
+      columns: ["media_id"]
+isOneToOne: false
+      referencedRelation: "media"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
