@@ -1,4 +1,4 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -49,6 +49,31 @@ async function GroupList() {
 
   return (
     <>
+      <form
+        action={`/g/${groups[0].id}/search`}
+        method="get"
+        role="search"
+        className="flex gap-2"
+      >
+        <input type="hidden" name="scope" value="all" />
+        <label htmlFor="home-q" className="sr-only">
+          Search all my groups
+        </label>
+        <input
+          id="home-q"
+          name="q"
+          type="search"
+          placeholder="Search all my groups"
+          maxLength={200}
+          className="h-11 w-full min-w-0 rounded-md border border-input bg-card px-3 text-[17px] placeholder:text-muted-foreground"
+        />
+        <button
+          type="submit"
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+        >
+          <Search aria-hidden /> Search
+        </button>
+      </form>
       <ul className="flex flex-col gap-3" aria-label="Your groups">
         {groups.map((g) => (
           <li key={g.id}>

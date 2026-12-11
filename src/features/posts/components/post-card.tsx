@@ -26,8 +26,9 @@ export function PostCard({
   const withNames = post.tags.map((t) => t.name).join(", ");
   return (
     <article
+      id={`post-${post.id}`}
       aria-label={`Post by ${post.authorName}`}
-      className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card"
+      className="flex scroll-mt-4 flex-col gap-3 rounded-lg bg-card p-4 shadow-card"
     >
       <header className="flex flex-col">
         <span className="font-semibold">{post.authorName}</span>
