@@ -26,7 +26,3 @@ pnpm dev
 ```
 
 Environment variables go in `.env.local` (see `.env.example` once created): Supabase URL and anon key, service-role key (server only), Mux, Stripe, Resend, VAPID keys.
-
-## First prompt for Claude Code
-
-> Read CLAUDE.md and docs/tech-spec.md, then build milestone M0 (project setup) from section 10 of the spec.
