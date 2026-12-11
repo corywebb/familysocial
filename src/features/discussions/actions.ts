@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { fail, firstIssue, type ActionState } from "@/lib/action-state";
+import {
+  afterFanout,
+  fanoutDiscussionReply,
+} from "@/features/notifications/fanout";
 import { AccessError, requireAdmin, requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -74,20 +78,34 @@ export async function postReply(
   const { groupId, discussionId, parentId, body } = parsed.data;
 
   const supabase = await createClient();
+  let actorId: string;
   try {
-    await requireMember(supabase, groupId);
+    ({ id: actorId } = await requireMember(supabase, groupId));
   } catch (e) {
     return noAccess(e);
   }
 
   // author_id defaults to auth.uid(); the trigger bumps activity and follows the topic.
-  const { error } = await supabase.from("comments").insert({
-    group_id: groupId,
-    discussion_id: discussionId,
-    parent_id: parentId,
-    body,
-  });
+  const { data: reply, error } = await supabase
+    .from("comments")
+    .insert({
+      group_id: groupId,
+      discussion_id: discussionId,
+      parent_id: parentId,
+      body,
+    })
+    .select("id")
+    .single();
   if (error) return fail("We couldn't post your reply. Try again.");
+
+  await afterFanout(() =>
+    fanoutDiscussionReply(supabase, actorId, {
+      groupId,
+      discussionId,
+      parentId: parentId ?? null,
+      commentId: reply.id,
+    }),
+  );
 
   refresh(groupId, discussionId);
   return { ok: true, message: "Reply posted." };
