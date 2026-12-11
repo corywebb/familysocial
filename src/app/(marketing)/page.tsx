@@ -1,16 +1,25 @@
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
+import { Logo } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function LandingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">familysocial</h1>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-12">
+      <Logo className="h-12 w-auto self-start" />
+      <h1 className="font-display text-[44px] leading-[48px] font-semibold tracking-tight">
+        Your family&apos;s place to keep what matters.
+      </h1>
       <p className="text-muted-foreground">
-        A private place for your family to share photos, plan events and talk,
-        seen only by the people you invite.
+        Share photos, plan get-togethers and talk things over, seen only by the
+        people you invite.
       </p>
-      <Button size="lg" disabled>
-        Sign in (coming soon)
-      </Button>
+      <Link href="/sign-in" className={buttonVariants({ size: "lg" })}>
+        Sign in
+      </Link>
+      <p className="text-[15px] text-muted-foreground">
+        New here? Sign in with your email and we&apos;ll set you up.
+      </p>
     </main>
   );
 }

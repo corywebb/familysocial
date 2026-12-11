@@ -14,7 +14,8 @@
     "test:watch": "vitest --project unit",
     "test:rls": "vitest run --project rls",
     "test:e2e": "playwright test",
-    "db:types": "supabase gen types typescript --schema public > src/types/database.ts"
+    "db:types": "supabase gen types typescript --schema public > src/types/database.ts",
+    "db:seed": "node --env-file=.env.local scripts/seed.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

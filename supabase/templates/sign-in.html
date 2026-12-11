@@ -1,0 +1,41 @@
+<div
+  style="
+    font-family:
+      -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #111;
+    max-width: 480px;
+  "
+>
+  <p>Here is your familysocial sign-in code:</p>
+  <p
+    style="
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      margin: 16px 0;
+    "
+  >
+    {{ .Token }}
+  </p>
+  <p>Type it into the sign-in screen. It works for one hour.</p>
+  <p>Or tap this button to sign in on this device:</p>
+  <p>
+    <a
+      href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email"
+      style="
+        display: inline-block;
+        background: #111;
+        color: #fff;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+      "
+      >Sign in</a
+    >
+  </p>
+  <p style="color: #555; font-size: 15px">
+    If you didn't ask to sign in, you can ignore this email.
+  </p>
+</div>

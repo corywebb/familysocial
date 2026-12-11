@@ -38,7 +38,30 @@ export async function updateSession(request: NextRequest) {
 
   // Do not run code between createServerClient and getClaims(): it validates
   // the JWT and triggers the refresh that writes new cookies.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims.sub);
+
+  // Signed-out visitors to app pages go to sign-in and come back afterwards.
+  // This is for a clean redirect only; pages check again and RLS decides access.
+  const { pathname, search } = request.nextUrl;
+  if (!signedIn && isAppPath(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/sign-in";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    const redirect = NextResponse.redirect(url);
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
+  }
 
   return response;
+}
+
+const APP_PREFIXES = ["/home", "/groups", "/g", "/settings", "/welcome"];
+
+export function isAppPath(pathname: string) {
+  return APP_PREFIXES.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
 }

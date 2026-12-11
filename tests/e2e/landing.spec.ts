@@ -5,11 +5,11 @@ test("landing page renders with a large enough sign-in button", async ({
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "familysocial" }),
+    page.getByRole("heading", { name: /keep what matters/ }),
   ).toBeVisible();
 
-  const button = page.getByRole("button", { name: /sign in/i });
-  const box = await button.boundingBox();
+  const signIn = page.getByRole("link", { name: "Sign in" });
+  const box = await signIn.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 
   // No horizontal scrolling at phone width.

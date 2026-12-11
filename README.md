@@ -24,9 +24,14 @@ pnpm install
 supabase start            # local stack on ports 563xx (Studio: http://127.0.0.1:56323)
 cp .env.example .env.local # fill from `supabase status -o env` (API_URL, ANON_KEY, SERVICE_ROLE_KEY)
 supabase db reset
+pnpm db:seed               # fictional Parker family world (needs SEED_PASSWORD in .env.local)
 pnpm db:types
 pnpm dev
 ```
+
+**Signing in locally:** enter an email on `/sign-in`; the 6-digit code lands in Mailpit at http://127.0.0.1:56324 (nothing is really sent). Seeded people use `<firstname>@example.test`: `dan@` owns Parker Family and is in all four groups, `olive@` is in none.
+
+**Hosted Supabase (Vercel previews/production):** set Site URL and redirect URLs (`https://<app>/**`) under Auth > URL Configuration, and paste `supabase/templates/sign-in.html` into both the "Magic link" and "Confirm signup" email templates so emails carry the code.
 
 Local Supabase uses the 563xx port range (not the default 543xx) so it can run next to other local Supabase projects.
 

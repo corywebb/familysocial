@@ -1,0 +1,46 @@
+"use client";
+
+import { cn } from "cn";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export function GroupTabs({
+  groupId,
+  isAdmin,
+}: {
+  groupId: string;
+  isAdmin: boolean;
+}) {
+  const pathname = usePathname();
+  const base = `/g/${groupId}`;
+  const tabs = [
+    { href: base, label: "Feed" },
+    { href: `${base}/members`, label: "Members" },
+    ...(isAdmin ? [{ href: `${base}/settings`, label: "Settings" }] : []),
+  ];
+  return (
+    <nav aria-label="Group sections" className="-mx-4 overflow-x-auto px-4">
+      <ul className="flex gap-1">
+        {tabs.map((t) => {
+          const active = pathname === t.href;
+          return (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-11 items-center border-b-2 px-3 font-semibold",
+                  active
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

@@ -1,7 +1,7 @@
 # familysocial — MVP Tech Spec
 
 > "familysocial" is a working name. Product context: [product-brief.md](./product-brief.md).
-> Status: draft, 2026-12-04.
+> Status: draft, 2026-12-04. Updated 2026-12-10 for M1 (auth, groups, invites as built).
 
 ## 1. Goal and scope
 
@@ -18,7 +18,7 @@ End-to-end encryption is **not** part of the MVP. Data is protected by authentic
 | Framework | Next.js (App Router), TypeScript, React Server Components + Server Actions | Known stack; server-first keeps secrets and access checks on the server |
 | Hosting | Vercel (app, cron, `after()` background work) | Zero-ops deploys and preview environments |
 | Database | Supabase Postgres with Row Level Security | Group isolation enforced in the database, not just the app |
-| Auth | Supabase Auth: email OTP / magic link, Google, Apple; phone OTP later | Phone OTP needs an SMS provider (Twilio) and per-message cost, so it comes after the pilot |
+| Auth | Supabase Auth: email 6-digit code (the email also has a one-tap link), Google, Apple; phone OTP later | Phone OTP needs an SMS provider (Twilio) and per-message cost, so it comes after the pilot |
 | File storage | Supabase Storage, one private bucket `media`, paths prefixed by `group_id` | Storage policies reuse the same membership check as tables |
 | Video | Mux (direct uploads, signed playback) | Handles iPhone HEVC/MOV transcoding and adaptive playback. Fallback: store originals in Supabase Storage and play them directly |
 | Images | Originals in Storage + Supabase image transformations for thumbnails | No separate image pipeline to run |
@@ -116,6 +116,11 @@ Groups and membership:
 - `group_members`: members select their group's roster; joining happens only through the `accept_invite(token)` RPC; admins remove members and change roles (not the owner's); a member can delete their own row (leave).
 - `group_invites`: admins only.
 - `profiles`: select own or `shares_group_with(id)`; update own.
+- `groups` select also allows `owner_id = auth.uid()` so `insert … returning` works before the owner's membership row (added by an after-insert trigger) is visible. Owners can't leave, so this never widens access.
+- **Column grants.** Each table revokes all privileges from `anon`/`authenticated` and grants back only what clients may touch: `groups` insert/update `(name, type)`; `group_members` update `(role, notify_level, digest)`; `group_invites` insert `(group_id, token_hash, role, expires_at, max_uses)`, update `(revoked_at)`; `profiles` update `(display_name, timezone)`. `owner_id`, `created_by` default to `auth.uid()`; plan and limit columns are service-role only.
+- `group_members` updates pass a `guard_member_update` trigger: only admins change roles, never to or from `owner`; members change only their own notification settings. A partial unique index enforces one owner per group.
+- `invite_preview(token)` (security definer, callable by `anon`) returns a status (`ok`, `not_found`, `revoked`, `expired`, `used_up`) and, only when `ok`, the group name, inviter's name and member count, for the `/join` page.
+- `accept_invite(token)` raises `not_signed_in`, `invite_invalid` or `group_full` (when `groups.member_limit` is set; null means no limit until M8). Re-accepting as an existing member is a no-op.
 
 ### Storage
 
@@ -136,9 +141,24 @@ Groups and membership:
 ### Create group and invite
 
 1. User creates a group → trigger inserts the owner `group_members` row.
-2. Admin creates an invite → server generates a random token, stores its hash, returns `https://app/join/{token}`.
-3. Share via the native share sheet (`navigator.share`, covers SMS/iMessage), copy link, or email (Resend).
-4. `/join/{token}`: if signed out → sign up/in, then return. `accept_invite(token)` RPC (security definer) validates hash, expiry, uses, and inserts the membership.
+2. Admin creates an invite → server generates a random 32-byte token (base64url), stores its SHA-256 hash, returns `https://app/join/{token}` once. Defaults: member role, 30 days, unlimited uses. Admins see active links (who made them, uses, expiry) and can turn them off.
+3. Share via the native share sheet (`navigator.share`, covers SMS/iMessage) or copy link. Sending invites by email (Resend) comes with the email work in M7.
+4. `/join/{token}` (no-referrer, noindex): shows `invite_preview`. If signed out → `/sign-in?next=/join/{token}`, then back. `accept_invite(token)` validates hash, expiry, revocation and uses, and inserts the membership.
+
+### Sign-in
+
+1. `/sign-in`: email → Supabase sends a 6-digit code; the user types it in (works inside an installed PWA, where email links open in another browser). The same email has a "Sign in" button to `/auth/confirm?token_hash=…`.
+2. Where to go next travels as `?next=` (code flow) or an httpOnly `fs_next` cookie (link flow), always through `safeNextPath` (same-site paths only).
+3. First sign-in with no display name → `/welcome` asks "What should your family call you?" and records the device's time zone.
+4. The proxy redirects signed-out requests for `/home`, `/groups`, `/g`, `/settings`, `/welcome` to sign-in. Pages check again and RLS decides access.
+5. `/auth/callback` exchanges OAuth codes (Google, Apple) once those providers are enabled.
+
+### Leaving and roles (M1 limits)
+
+- Members leave from the Members tab; admins remove members and switch them between admin and member.
+- A removed member who still has an active invite link can rejoin with it. Admins turn links off by hand when that matters (decided 2026-12-10; revisit if it causes trouble).
+- The owner can't leave or hand over ownership yet; they can delete the group (Settings, owner only). Ownership transfer is a follow-up.
+- Avatars need storage policies outside the group folders, so avatar upload waits for M3; members show an initial for now.
 
 ### Post (including post to several groups)
 
@@ -191,7 +211,7 @@ Groups and membership:
 src/
   app/
     (marketing)/page.tsx            landing
-    (auth)/sign-in, /auth/callback
+    (auth)/sign-in, auth/confirm (email link), auth/callback (OAuth)
     join/[token]/page.tsx
     (app)/
       home/page.tsx                 combined view across my groups
@@ -207,6 +227,7 @@ src/
         settings/page.tsx           group + billing (owner)
       notifications/page.tsx
       settings/page.tsx             profile, push, digest
+      welcome/page.tsx              first-run name + time zone
     api/
       webhooks/stripe/route.ts
       webhooks/mux/route.ts
@@ -218,7 +239,8 @@ src/
     plans.ts, push.ts, email/, mux.ts, stripe.ts
   components/ui/                    shadcn
 supabase/
-  migrations/, seed.sql, tests/
+  migrations/, templates/ (auth emails)
+scripts/seed.mts                    local seed world (`pnpm db:seed`)
 tests/
   rls/                              Vitest cross-group isolation suites
   e2e/                              Playwright journeys
