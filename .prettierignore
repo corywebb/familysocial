@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+src/types/database.ts
+supabase/.temp
+.next
+playwright-report
+test-results
+.claude
+docs
+*.md
