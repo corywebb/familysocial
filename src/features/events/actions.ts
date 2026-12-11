@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { fail, firstIssue, type ActionState } from "@/lib/action-state";
+import { afterFanout, fanoutNewEvent } from "@/features/notifications/fanout";
 import { AccessError, requireMember } from "@/lib/auth";
 import { zonedLocalToIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -94,6 +95,12 @@ export async function createEvent(
     .select("id")
     .single();
   if (error) return fail("We couldn't add the event. Try again.");
+
+  const groupId = parsed.data.groupId;
+  const actorId = member.id;
+  await afterFanout(() =>
+    fanoutNewEvent(supabase, actorId, { groupId, eventId: data.id }),
+  );
 
   revalidatePath(`/g/${parsed.data.groupId}/events`);
   redirect(`/g/${parsed.data.groupId}/events/${data.id}`);

@@ -199,6 +199,7 @@ M3 as built (until Mux keys exist): videos use the fallback, stored in the `medi
 
 - Triggers: new post, mention/tag, comment or reply on your content, reply in a followed discussion, event reminder (24h and 2h before), photo prompt.
 - Fan-out runs in `after()` from the Server Action: insert `notifications`, then send Web Push to members whose `notify_level` allows it (`highlights` = mentions, replies to you, events, photo prompts).
+- Implementation (M7): `src/features/notifications/` (fan-out via `afterFanout()` with the caller's client; `subject` holds ids only). `/api/cron/push` (every minute, plus a nudge after each fan-out) claims unsent rows with the service role, applies `notify_level`, sends a generic "group name + kind" push and removes 404/410 subscriptions. Discussion replies currently reach the topic starter and the replied-to person only: other followers' `discussion_follows` rows are private under RLS, so reaching them needs a security-definer helper (open item).
 - Weekly digest cron (Sunday evening, per user timezone bucket) emails members with `digest = true`: new posts, upcoming events, new albums, active discussions.
 
 ### Billing

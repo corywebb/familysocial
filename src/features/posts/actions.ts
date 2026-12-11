@@ -2,6 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 
+import {
+  fanoutNewPosts,
+  fanoutPostComment,
+  afterFanout,
+} from "@/features/notifications/fanout";
 import { fail, firstIssue, type ActionState } from "@/lib/action-state";
 import { AccessError, requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -37,9 +42,13 @@ export async function createPost(
   const input = parsed.data;
 
   const supabase = await createClient();
+  let actorId: string;
   try {
     // Every target must be one of the caller's groups. RLS checks each insert too.
-    await Promise.all(input.targets.map((g) => requireMember(supabase, g)));
+    const members = await Promise.all(
+      input.targets.map((g) => requireMember(supabase, g)),
+    );
+    actorId = members[0].id;
   } catch (e) {
     return noAccess(e);
   }
@@ -61,22 +70,44 @@ export async function createPost(
   if (error || !rows) return fail("We couldn't share that. Try again.");
 
   // Tags only work for people in that group; tag them where they belong.
+  const taggedByPost = new Map<string, string[]>();
   if (input.tags.length) {
+    const pairs = rows.flatMap((r) =>
+      input.tags.map((userId) => ({
+        postId: r.id,
+        groupId: r.group_id,
+        userId,
+      })),
+    );
     const results = await Promise.all(
-      rows.flatMap((r) =>
-        input.tags.map((userId) =>
-          supabase
-            .from("post_tags")
-            .insert({ group_id: r.group_id, post_id: r.id, user_id: userId }),
-        ),
+      pairs.map((t) =>
+        supabase
+          .from("post_tags")
+          .insert({
+            group_id: t.groupId,
+            post_id: t.postId,
+            user_id: t.userId,
+          }),
       ),
     );
+    results.forEach((r, i) => {
+      if (r.error) return;
+      const t = pairs[i];
+      taggedByPost.set(t.postId, [
+        ...(taggedByPost.get(t.postId) ?? []),
+        t.userId,
+      ]);
+    });
     // 42501 = the tagged person isn't in that group: expected, skipped.
     const failed = results.filter(
       (r) => r.error && r.error.code !== "42501",
     ).length;
     if (failed) console.error(`createPost: ${failed} tag insert(s) failed`);
   }
+
+  await afterFanout(() =>
+    fanoutNewPosts(supabase, actorId, rows, taggedByPost),
+  );
 
   for (const g of input.targets) revalidatePath(`/g/${g}`);
   const n = input.targets.length;
@@ -130,19 +161,33 @@ export async function addComment(
   const input = parsed.data;
 
   const supabase = await createClient();
+  let actorId: string;
   try {
-    await requireMember(supabase, input.groupId);
+    ({ id: actorId } = await requireMember(supabase, input.groupId));
   } catch (e) {
     return noAccess(e);
   }
 
-  const { error } = await supabase.from("comments").insert({
-    group_id: input.groupId,
-    post_id: input.postId,
-    parent_id: input.parentId,
-    body: input.body,
-  });
+  const { data: comment, error } = await supabase
+    .from("comments")
+    .insert({
+      group_id: input.groupId,
+      post_id: input.postId,
+      parent_id: input.parentId,
+      body: input.body,
+    })
+    .select("id")
+    .single();
   if (error) return fail("We couldn't add your comment. Try again.");
+
+  await afterFanout(() =>
+    fanoutPostComment(supabase, actorId, {
+      groupId: input.groupId,
+      postId: input.postId,
+      parentId: input.parentId ?? null,
+      commentId: comment.id,
+    }),
+  );
 
   revalidatePath(`/g/${input.groupId}`);
   return { ok: true, message: "Comment added." };
